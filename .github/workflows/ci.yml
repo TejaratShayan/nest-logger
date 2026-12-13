@@ -27,14 +27,14 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: TejaratShayan/nest-exception
-          ref: 3708df0da4e2bb18397cd150b2d6a6b7829e41bf
+          ref: d85cb286030ee93a83dc25145eac2ebd1a0d1791
           path: .ci-deps/exception
           persist-credentials: false
       - name: Checkout workflow dependency
         uses: actions/checkout@v6
         with:
           repository: TejaratShayan/nest-workflow
-          ref: 05618485271d8ef76d4ec9eed016c082380562b3
+          ref: 8d8b7cd34b478242f97f0afa0a25dd8efebb04c4
           path: .ci-deps/workflow
           persist-credentials: false
       - name: Build dependencies
@@ -49,7 +49,7 @@ jobs:
               npm pack --pack-destination "$RUNNER_TEMP"
             )
             mkdir -p "node_modules/@nest-infra/$dependency"
-            tar -xf "$RUNNER_TEMP/nest-infra-$dependency-0.1.0.tgz" -C "node_modules/@nest-infra/$dependency" --strip-components=1
+            tar -xf "$RUNNER_TEMP/nest-infra-$dependency-0.1.1.tgz" -C "node_modules/@nest-infra/$dependency" --strip-components=1
           done
           rm -rf .ci-deps
       - name: Type check

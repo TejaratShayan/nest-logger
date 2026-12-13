@@ -143,4 +143,13 @@ This package is prepared for private source hosting. Registry publication and an
 
 GitHub Actions runs on pushes to main, pull requests targeting main, and manual dispatch. The workflow installs locked dependencies, type-checks, tests, builds and uploads the npm tarball as a seven-day artifact. It does not publish to any registry.
 
-CI builds the two public dependencies at the exact initial release commits and unpacks their npm tarballs into node_modules. No cross-repository secret is required, including for fork pull requests. The integration step uses a disposable Docker Redis container.
+CI builds the two public dependencies at the exact versioned release commits and unpacks their npm tarballs into node_modules. No cross-repository secret is required, including for fork pull requests. The integration step uses a disposable Docker Redis container.
+
+
+## License and releases
+
+MIT (c) TejaratShayan. The npm package is configured for public publication. See [LICENSE](LICENSE).
+
+Publishing uses the publish.yml GitHub Actions workflow and npm Trusted Publishing (OIDC). Set up the npm organization and authorize this exact repository and workflow before publishing. If the registry requires initial interactive publication, build and test the package and publish it from an authorized npm account first. No npm write token is stored in this repository. Releases must use a tag matching the package version; the workflow may also be run manually from main. Do not republish an existing npm version.
+
+Publish @nest-infra/exception and @nest-infra/workflow version 0.1.1 before publishing logger. The publish workflow uses their actual registry tarballs, not local or GitHub source copies.
