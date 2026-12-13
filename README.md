@@ -137,3 +137,10 @@ Build and 422 tests passed across 33 suites, including actual Apollo operation e
 ## Distribution status
 
 This package is prepared for private source hosting. Registry publication and an open-source license require separate approval. The package scope is provisional.
+
+
+## Continuous integration
+
+GitHub Actions runs on pushes to main, pull requests targeting main, and manual dispatch. The workflow installs locked dependencies, type-checks, tests, builds and uploads the npm tarball as a seven-day artifact. It does not publish to any registry.
+
+Before running CI, configure the repository Actions secret `NEST_INFRA_READ_TOKEN` using a fine-grained GitHub token with read-only Contents access to `TejaratShayan/nest-exception` and `TejaratShayan/nest-workflow`. Dependencies are checked out at the exact initial release commits, built and unpacked into node_modules. Fork PRs skip this job because private credentials are not available. The integration step uses a disposable Docker Redis container.

@@ -1,0 +1,82 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.21.0'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --ignore-scripts
+      - name: Check private dependency access
+        env:
+          NEST_INFRA_READ_TOKEN: ${{ secrets.NEST_INFRA_READ_TOKEN }}
+        run: |
+          if [ -z "$NEST_INFRA_READ_TOKEN" ]; then
+            echo "::error::Configure NEST_INFRA_READ_TOKEN with read-only Contents access to nest-exception and nest-workflow."
+            exit 1
+          fi
+      - name: Checkout exception dependency
+        uses: actions/checkout@v6
+        with:
+          repository: TejaratShayan/nest-exception
+          ref: 3708df0da4e2bb18397cd150b2d6a6b7829e41bf
+          path: .ci-deps/exception
+          token: ${{ secrets.NEST_INFRA_READ_TOKEN }}
+          persist-credentials: false
+      - name: Checkout workflow dependency
+        uses: actions/checkout@v6
+        with:
+          repository: TejaratShayan/nest-workflow
+          ref: 05618485271d8ef76d4ec9eed016c082380562b3
+          path: .ci-deps/workflow
+          token: ${{ secrets.NEST_INFRA_READ_TOKEN }}
+          persist-credentials: false
+      - name: Build private dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          for dependency in exception workflow; do
+            (
+              cd ".ci-deps/$dependency"
+              npm ci --legacy-peer-deps --ignore-scripts
+              npm run build
+              npm pack --pack-destination "$RUNNER_TEMP"
+            )
+            mkdir -p "node_modules/@nest-infra/$dependency"
+            tar -xf "$RUNNER_TEMP/nest-infra-$dependency-0.1.0.tgz" -C "node_modules/@nest-infra/$dependency" --strip-components=1
+          done
+          rm -rf .ci-deps
+      - name: Type check
+        run: npm run type-check
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Redis and BullMQ integration
+        run: node shipping.integration.cjs
+      - name: Pack
+        run: npm pack
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: nest-logger-package
+          path: '*.tgz'
+          if-no-files-found: error
+          retention-days: 7
