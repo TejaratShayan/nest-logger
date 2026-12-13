@@ -13,7 +13,7 @@ import GraphQLJSON from 'graphql-type-json';
  *
  * @example
  * // { id: 'pX3-PZIBm5d0kPqVQ1aZ', timestamp: '2026-10-07T10:32:11.123Z', level: 'error', service: 'gateway',
- * //   traceId: '8f3a7c1e-…', method: 'POST', path: '/v1/example-product/main/payment', statusCode: 500,
+ * //   traceId: '8f3a7c1e-…', method: 'POST', path: '/v1/example-product/main/items', statusCode: 500,
  * //   message: 'RabbitMQ connection failed', … }
  */
 @ObjectType('NestInfraLogEntrySummary')
@@ -150,7 +150,7 @@ export class LogSearchPageType {
  * Where the request came from.
  *
  * @example
- * // { ip: '5.160.1.20', forwardedFor: '5.160.1.20, 10.0.0.4', userAgent: 'Mozilla/5.0' }
+ * // { ip: '192.0.2.20', forwardedFor: '192.0.2.20, 198.51.100.1', userAgent: 'Mozilla/5.0' }
  */
 @ObjectType('NestInfraLogEntryClient')
 export class LogEntryClientType {
@@ -174,7 +174,7 @@ export class LogEntryClientType {
  * The caller's token claims; the token itself is never logged.
  *
  * @example
- * // { present: true, scheme: 'Bearer', username: 'operator-1', roles: ['support-user'], tokenFingerprint: '3fa9c2d1e0b4a7f6', … }
+ * // { present: true, scheme: 'Bearer', username: 'example-user', roles: ['support-user'], tokenFingerprint: '3fa9c2d1e0b4a7f6', … }
  */
 @ObjectType('NestInfraLogEntryAuth')
 export class LogEntryAuthType {
@@ -254,7 +254,7 @@ export class LogEntryCoreType {
  *
  * @example
  * // { id: 'pX3-…', traceId: '8f3a7c1e-…', statusCode: 500, requestBody: { amount: 1000, password: '*******' },
- * //   client: { ip: '5.160.1.20', … }, auth: { username: 'operator-1', … }, platform: null, core: null, … }
+ * //   client: { ip: '192.0.2.20', … }, auth: { username: 'example-user', … }, platform: null, core: null, … }
  */
 @ObjectType('NestInfraLogEntry')
 export class LogEntryType extends LogEntrySummaryType {

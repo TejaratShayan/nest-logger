@@ -38,7 +38,7 @@ function storedHit(
       requestId: sort[1],
       http: {
         method: 'POST',
-        url: '/v1/example-product/main/payment',
+        url: '/v1/example-product/main/items',
         status: 500,
         error: 'RabbitMQ connection failed',
       },

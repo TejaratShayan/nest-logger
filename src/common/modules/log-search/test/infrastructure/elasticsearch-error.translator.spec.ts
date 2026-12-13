@@ -55,7 +55,7 @@ describe('translateElasticsearchError', () => {
     ],
     [
       'a refused connection',
-      new errors.ConnectionError('connect ECONNREFUSED 10.0.0.5:9200'),
+      new errors.ConnectionError('connect ECONNREFUSED 198.51.100.1:9200'),
       'LOG_1005',
       503,
     ],
@@ -102,11 +102,11 @@ describe('translateElasticsearchError', () => {
 
   it('never carries the client error’s message, url or credentials to the caller', () => {
     const refusal = translateElasticsearchError(
-      new errors.ConnectionError('connect ECONNREFUSED 10.0.0.5:9200'),
+      new errors.ConnectionError('connect ECONNREFUSED 198.51.100.1:9200'),
     );
     const json = JSON.stringify(refusal?.getResponse());
 
-    expect(json).not.toContain('10.0.0.5');
+    expect(json).not.toContain('198.51.100.1');
     expect(json).not.toContain('ECONNREFUSED');
     expect(json).not.toContain('9200');
   });

@@ -10,11 +10,11 @@ describe('maskLogBody', () => {
 
   it('field-haye hassas ro mask mikone', () => {
     const masked = maskLogBody(
-      { username: 'ali', password: 'secret', access_token: 'abc' },
+      { username: 'demo-user', password: 'secret', access_token: 'abc' },
       OPTIONS,
     ) as Record<string, unknown>;
 
-    expect(masked.username).toBe('ali');
+    expect(masked.username).toBe('demo-user');
     expect(masked.password).not.toBe('secret');
     expect(masked.access_token).not.toBe('abc');
   });

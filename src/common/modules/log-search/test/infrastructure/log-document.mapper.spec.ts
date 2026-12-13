@@ -20,8 +20,8 @@ function storedRecord(): Record<string, unknown> {
     requestId: 'trace-1',
     http: {
       method: 'POST',
-      url: '/v1/example-product/main/payment',
-      operation: '/v1/:productSlug/:chainSlug/payment',
+      url: '/v1/example-product/main/items',
+      operation: '/v1/:productSlug/:chainSlug/items',
       status: 500,
       durationMs: 182,
       requestBody: {
@@ -33,18 +33,18 @@ function storedRecord(): Record<string, unknown> {
       error: 'RabbitMQ connection failed',
     },
     client: {
-      ip: '5.160.1.20',
-      forwardedFor: '5.160.1.20, 10.0.0.4',
+      ip: '192.0.2.20',
+      forwardedFor: '192.0.2.20, 198.51.100.1',
       userAgent: 'Mozilla/5.0',
     },
     auth: {
       present: true,
       scheme: 'Bearer',
       subject: 'sub-1',
-      username: 'operator-1',
+      username: 'example-user',
       clientId: 'gateway-panel',
       sessionState: 'kc-session-1',
-      issuer: 'https://sso.example/realms/nest-infra',
+      issuer: 'https://identity.example/realms/demo',
       roles: ['support-user', 42],
       issuedAt: '2026-10-07T10:00:00.000Z',
       expiresAt: '2026-10-07T10:30:00.000Z',
@@ -154,13 +154,13 @@ describe('mapLogSummary', () => {
       requestId: 'trace-1',
       correlationId: 'trace-1',
       method: 'POST',
-      path: '/v1/example-product/main/payment',
-      operation: '/v1/:productSlug/:chainSlug/payment',
+      path: '/v1/example-product/main/items',
+      operation: '/v1/:productSlug/:chainSlug/items',
       statusCode: 500,
       durationMs: 182,
       message: 'RabbitMQ connection failed',
       coreApp: null,
-      username: 'operator-1',
+      username: 'example-user',
       productSlug: 'example-product',
       chainSlug: 'main',
     });
@@ -230,17 +230,17 @@ describe('mapLogDetail', () => {
 
   it('maps the client, token claims and platform', () => {
     expect(detail.client).toEqual({
-      ip: '5.160.1.20',
-      forwardedFor: '5.160.1.20, 10.0.0.4',
+      ip: '192.0.2.20',
+      forwardedFor: '192.0.2.20, 198.51.100.1',
       userAgent: 'Mozilla/5.0',
     });
     expect(detail.auth).toEqual({
       present: true,
       scheme: 'Bearer',
       subject: 'sub-1',
-      username: 'operator-1',
+      username: 'example-user',
       clientId: 'gateway-panel',
-      issuer: 'https://sso.example/realms/nest-infra',
+      issuer: 'https://identity.example/realms/demo',
       roles: ['support-user'],
       issuedAt: '2026-10-07T10:00:00.000Z',
       expiresAt: '2026-10-07T10:30:00.000Z',

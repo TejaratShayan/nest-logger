@@ -19,13 +19,13 @@
  *   requestId: '8f3a7c1e-5b9d-4c2a-9e61-0d4f2b7a1c33',
  *   correlationId: '8f3a7c1e-5b9d-4c2a-9e61-0d4f2b7a1c33',
  *   method: 'POST',
- *   path: '/v1/example-product/main/payment',
- *   operation: '/v1/:productSlug/:chainSlug/payment',
+ *   path: '/v1/example-product/main/items',
+ *   operation: '/v1/:productSlug/:chainSlug/items',
  *   statusCode: 500,
  *   durationMs: 182,
  *   message: 'RabbitMQ connection failed',
  *   coreApp: null,
- *   username: 'operator-1',
+ *   username: 'example-user',
  *   productSlug: 'example-product',
  *   chainSlug: 'main',
  * };
@@ -76,7 +76,7 @@ export interface LogEntrySummary {
  * Where the request came from. The ip is the first public hop of `x-forwarded-for`.
  *
  * @example
- * const client: LogEntryClient = { ip: '5.160.1.20', forwardedFor: '5.160.1.20, 10.0.0.4', userAgent: 'Mozilla/5.0' };
+ * const client: LogEntryClient = { ip: '192.0.2.20', forwardedFor: '192.0.2.20, 198.51.100.1', userAgent: 'Mozilla/5.0' };
  */
 export interface LogEntryClient {
   ip: string | null;
@@ -90,8 +90,8 @@ export interface LogEntryClient {
  *
  * @example
  * const auth: LogEntryAuth = {
- *   present: true, scheme: 'Bearer', subject: 'f1e2…', username: 'operator-1', clientId: 'gateway-panel',
- *   issuer: 'https://sso.example/realms/nest-infra', roles: ['support-user'], issuedAt: '2026-10-07T10:00:00.000Z',
+ *   present: true, scheme: 'Bearer', subject: 'f1e2…', username: 'example-user', clientId: 'gateway-panel',
+ *   issuer: 'https://identity.example/realms/demo', roles: ['support-user'], issuedAt: '2026-10-07T10:00:00.000Z',
  *   expiresAt: '2026-10-07T10:30:00.000Z', tokenFingerprint: '3fa9c2d1e0b4a7f6',
  * };
  */
@@ -142,7 +142,7 @@ export interface LogEntryCore {
  *   ...summary,
  *   requestBody: { amount: 1000, password: '*******' },
  *   responseBody: null,
- *   client: { ip: '5.160.1.20', forwardedFor: null, userAgent: 'Mozilla/5.0' },
+ *   client: { ip: '192.0.2.20', forwardedFor: null, userAgent: 'Mozilla/5.0' },
  *   auth: null,
  *   platform: { productId: '42', productSlug: 'example-product', chainId: '7', chainSlug: 'main' },
  *   core: null,

@@ -200,7 +200,7 @@ export class SearchLogsInputDto {
   statusCode?: number | null;
 
   /**
-   * The route pattern (REST, e.g. `/v1/:productSlug/:chainSlug/payment`), the `operationName` the
+   * The route pattern (REST, e.g. `/v1/:productSlug/:chainSlug/items`), the `operationName` the
    * GraphQL client sent (e.g. `SearchLogs`, not the field `gateway_searchLogs`), or the core
    * operation of an outbound call.
    */

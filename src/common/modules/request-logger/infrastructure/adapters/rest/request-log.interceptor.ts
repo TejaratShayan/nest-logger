@@ -53,7 +53,7 @@ export class RequestLogInterceptor implements NestInterceptor {
     response.on('finish', () => {
       try {
       // Enrich here, not at intercept() entry: req.user is set by the auth
-      // guard and req.platform by ProductGuard, both after this point.
+      // guard and req.platform by the platform guard, both after this point.
       const enrichment = enrichFromRequest(request, requestId);
 
       const event: RequestApiLogEvent = {

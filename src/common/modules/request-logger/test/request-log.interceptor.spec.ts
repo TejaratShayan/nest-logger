@@ -123,7 +123,7 @@ describe('RequestLogInterceptor', () => {
       .subscribe();
 
     // guard/middleware fill these in after intercept() has already run
-    request.platform = { product: { id: 'p-1', slug: 'sarmaye' } };
+    request.platform = { product: { id: 'p-1', slug: 'example-product' } };
     request.user = { sub: 'user-9' };
     finish();
 
@@ -131,7 +131,7 @@ describe('RequestLogInterceptor', () => {
       unknown,
       { platform: { productSlug: string | null } | null },
     ];
-    expect(enrichment.platform?.productSlug).toBe('sarmaye');
+    expect(enrichment.platform?.productSlug).toBe('example-product');
   });
 
   it('correlationId ro az request context migire', () => {

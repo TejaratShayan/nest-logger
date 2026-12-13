@@ -99,9 +99,9 @@ describe('log search query builder', () => {
       ['coreApp', { coreApp: 'payment' }, 'core.app.keyword', 'payment'],
       [
         'username',
-        { username: 'operator-1' },
+        { username: 'example-user' },
         'auth.username.keyword',
-        'operator-1',
+        'example-user',
       ],
       [
         'productSlug',

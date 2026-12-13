@@ -56,8 +56,8 @@ export function translateElasticsearchError(
  * @returns A one-line description.
  *
  * @example
- * describeElasticsearchError(new errors.ConnectionError('connect ECONNREFUSED 10.0.0.5:9200'));
- * // 'ConnectionError: connect ECONNREFUSED 10.0.0.5:9200'
+ * describeElasticsearchError(new errors.ConnectionError('connect ECONNREFUSED 198.51.100.1:9200'));
+ * // 'ConnectionError: connect ECONNREFUSED 198.51.100.1:9200'
  */
 export function describeElasticsearchError(error: unknown): string {
   if (!(error instanceof Error)) {

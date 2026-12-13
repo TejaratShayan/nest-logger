@@ -6,7 +6,7 @@ import {
 
 describe('normalizeIp', () => {
   it('prefix-e IPv4-mapped ro hazf mikone', () => {
-    expect(normalizeIp('::ffff:10.0.0.1')).toBe('10.0.0.1');
+    expect(normalizeIp('::ffff:10.254.0.1')).toBe('10.254.0.1');
   });
 
   it('port ro az IPv4 hazf mikone', () => {
@@ -26,14 +26,14 @@ describe('normalizeIp', () => {
 describe('extractClientIp', () => {
   it('aval-in hop-e public az x-forwarded-for ro barmigardune', () => {
     const ip = extractClientIp({
-      'x-forwarded-for': '203.0.113.9, 10.0.0.1, 172.16.0.4',
+      'x-forwarded-for': '203.0.113.9, 10.254.0.1, 172.31.254.2',
     });
     expect(ip).toBe('203.0.113.9');
   });
 
   it('vaghti hame hop-ha private and, aval-in ro barmigardune', () => {
-    const ip = extractClientIp({ 'x-forwarded-for': '10.0.0.1, 192.168.1.5' });
-    expect(ip).toBe('10.0.0.1');
+    const ip = extractClientIp({ 'x-forwarded-for': '10.254.0.1, 192.168.254.3' });
+    expect(ip).toBe('10.254.0.1');
   });
 
   it('x-forwarded-for-e tak-meghdari', () => {
@@ -64,7 +64,7 @@ describe('extractClientIp', () => {
 
   it('header-e array-i ro handle mikone', () => {
     expect(
-      extractClientIp({ 'x-forwarded-for': ['203.0.113.9', '10.0.0.1'] }),
+      extractClientIp({ 'x-forwarded-for': ['203.0.113.9', '10.254.0.1'] }),
     ).toBe('203.0.113.9');
   });
 });

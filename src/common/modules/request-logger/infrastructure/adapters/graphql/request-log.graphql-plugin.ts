@@ -42,7 +42,7 @@ export function createRequestLogPlugin(
           const errors = body.singleResult?.errors;
           const structured = requestLogger.capturesRequestBody ? parseStructuredGraphqlQuery(request.query) : null;
 
-          // ProductGuard only resolves HTTP requests, so platform is expected
+          // the platform guard only resolves HTTP requests, so platform is expected
           // to be null here — enrichment still yields ip/auth.
           const req = currentRequestContext()?.req ?? contextValue?.req;
           const enrichment = req ? enrichFromRequest(req, requestId) : null;

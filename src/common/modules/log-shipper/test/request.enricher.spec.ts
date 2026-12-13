@@ -13,13 +13,13 @@ describe('enrichFromRequest', () => {
     const context = enrichFromRequest(
       {
         headers: {
-          'x-forwarded-for': '203.0.113.9, 10.0.0.1',
+          'x-forwarded-for': '203.0.113.9, 10.254.0.1',
           'user-agent': 'jest',
           authorization: `Bearer ${makeToken({ sub: 'user-1', azp: 'nest-web' })}`,
         },
         platform: {
-          product: { id: 'p-1', slug: 'sarmaye' },
-          chain: { id: 'c-1', slug: 'zanjire' },
+          product: { id: 'p-1', slug: 'example-product' },
+          chain: { id: 'c-1', slug: 'example-chain' },
         },
       },
       'corr-1',
@@ -28,7 +28,7 @@ describe('enrichFromRequest', () => {
     expect(context.correlationId).toBe('corr-1');
     expect(context.client).toEqual({
       ip: '203.0.113.9',
-      forwardedFor: '203.0.113.9, 10.0.0.1',
+      forwardedFor: '203.0.113.9, 10.254.0.1',
       userAgent: 'jest',
     });
     expect(context.auth).toMatchObject({
@@ -37,9 +37,9 @@ describe('enrichFromRequest', () => {
     });
     expect(context.platform).toEqual({
       productId: 'p-1',
-      productSlug: 'sarmaye',
+      productSlug: 'example-product',
       chainId: 'c-1',
-      chainSlug: 'zanjire',
+      chainSlug: 'example-chain',
     });
   });
 
@@ -65,12 +65,12 @@ describe('enrichFromRequest', () => {
 
   it('platform-e nesfe ro ba null por mikone', () => {
     const context = enrichFromRequest(
-      { headers: {}, platform: { product: { id: 'p-1', slug: 'sarmaye' } } },
+      { headers: {}, platform: { product: { id: 'p-1', slug: 'example-product' } } },
       'corr-5',
     );
     expect(context.platform).toEqual({
       productId: 'p-1',
-      productSlug: 'sarmaye',
+      productSlug: 'example-product',
       chainId: null,
       chainSlug: null,
     });

@@ -40,12 +40,12 @@ function inboundCorrelationId(req: Request): string | null {
  * resolver share one correlation id.
  *
  * It deliberately stores the request *reference* rather than a pre-built log
- * context: `req.user` (Keycloak guard) and `req.platform` (ProductGuard) are
+ * context: `req.user` (authentication guard) and `req.platform` (the platform guard) are
  * populated after this middleware, so enrichment must be deferred to emit
  * time.
  *
  * It also acts as the safety net for requests that die before any interceptor
- * runs — a throwing guard such as ProductGuard. Without this, such an error
+ * runs — a throwing guard such as the platform guard. Without this, such an error
  * would carry a traceId the caller could not find in Fluent Bit.
  */
 @Injectable()

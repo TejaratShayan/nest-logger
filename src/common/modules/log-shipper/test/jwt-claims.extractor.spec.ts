@@ -20,13 +20,13 @@ describe('extractAuth', () => {
   it('claim-haye token ro map mikone', () => {
     const token = makeToken({
       sub: 'user-1',
-      preferred_username: 'ali',
+      preferred_username: 'demo-user',
       azp: 'nest-web',
       session_state: 'sess-1',
-      iss: 'https://kc/realms/nest-infra',
+      iss: 'https://identity.example/realms/demo',
       iat: 1700000000,
       exp: 1700003600,
-      realm_access: { roles: ['seller', 'admin'] },
+      realm_access: { roles: ['member', 'admin'] },
     });
 
     const auth = extractAuth(`Bearer ${token}`);
@@ -35,11 +35,11 @@ describe('extractAuth', () => {
       present: true,
       scheme: 'Bearer',
       subject: 'user-1',
-      username: 'ali',
+      username: 'demo-user',
       clientId: 'nest-web',
       sessionState: 'sess-1',
-      issuer: 'https://kc/realms/nest-infra',
-      roles: ['seller', 'admin'],
+      issuer: 'https://identity.example/realms/demo',
+      roles: ['member', 'admin'],
       issuedAt: new Date(1700000000 * 1000).toISOString(),
       expiresAt: new Date(1700003600 * 1000).toISOString(),
     });

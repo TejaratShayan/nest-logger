@@ -15,7 +15,7 @@ import { extractAuth } from './jwt-claims.extractor';
 /**
  * Structural view of the Express request. Declared locally rather than importing
  * `Platform` from `platform/product` so this module stays free of cross-module
- * dependencies (ai-tools/rules/RULES.md, "Module isolation").
+ * dependencies (module isolation).
  */
 interface IdentifiableLike {
   id?: unknown;
@@ -65,7 +65,7 @@ function toPlatform(platform: PlatformLike | undefined): ApiLogPlatform | null {
 
 /**
  * Must be called at emit time, not while middleware runs: `req.user` is set by
- * the Keycloak guard and `req.platform` by ProductGuard, both of which run
+ * the authentication guard and `req.platform` by the platform guard, both of which run
  * after the request-context middleware.
  */
 export function enrichFromRequest(
