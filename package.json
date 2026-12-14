@@ -1,6 +1,6 @@
 {
   "name": "@nest-infra/logger",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Configurable NestJS logging, delivery, telemetry and Elasticsearch search",
   "license": "MIT",
   "main": "dist/index.js",

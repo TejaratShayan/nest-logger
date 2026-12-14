@@ -4,7 +4,15 @@
 
 Opt-in NestJS REST, GraphQL, outbound and application logging, credential masking, correlation, OpenTelemetry bridge, Fluent Bit shipping and Elasticsearch log search.
 
-**Version documented:** 0.2.2. [Combined NestJS integration guide](https://github.com/TejaratShayan/nest-workflow/blob/main/docs/integration.md).
+**Version documented:** 0.2.3. [Combined NestJS integration guide](https://github.com/TejaratShayan/nest-workflow/blob/main/docs/integration.md).
+
+
+## Documentation
+
+- [Complete Wiki](https://github.com/TejaratShayan/nest-logger/wiki)
+- [Public API reference](https://github.com/TejaratShayan/nest-logger/wiki/API-Index)
+- [Architecture and internals](https://github.com/TejaratShayan/nest-logger/wiki/Deep-Dive)
+- [Implementation scenarios](https://github.com/TejaratShayan/nest-logger/wiki/Implementation-Scenarios)
 
 ## Contents
 
@@ -23,7 +31,7 @@ Opt-in NestJS REST, GraphQL, outbound and application logging, credential maskin
 ## 1. Install and choose features
 
 ```bash
-npm install @nest-infra/logger@0.2.2 @nest-infra/exception@0.1.1 @nest-infra/workflow@0.1.1
+npm install @nest-infra/logger@0.2.3 @nest-infra/exception@0.1.1 @nest-infra/workflow@0.1.1
 ```
 
 Use Node.js >=24.21.0 <25, NestJS 12, Express 5, reflect-metadata and RxJS. The package includes Nest GraphQL/Apollo, BullMQ/ioredis, Elasticsearch client and OpenTelemetry API dependencies. No service is deployed automatically. Redis is required only for BullMQ shipping; Fluent Bit for HTTP log shipping; Elasticsearch for searching. A host OpenTelemetry SDK/provider is needed to export telemetry.
@@ -319,7 +327,7 @@ Configure once during startup. This links exception traceId to the request corre
 | Fluent Bit receives nothing | Check URL/prefix, HTTP input, timeout, network, queue failure and sink response. |
 | Elasticsearch search empty | Compare actual index mappings/prefix, time window and filters; inspect @timestamp. |
 | Logs duplicated | Remove overlapping host exporters/interceptors/plugins. |
-| 0.0.0-stage package | Install the explicit version 0.2.2. |
+| 0.0.0-stage package | Install the explicit version 0.2.3. |
 
 422 tests passed across 33 suites, including real Apollo execution, direct HTTP integration, telemetry-provider bridges, and HTTP -> BullMQ/Redis -> mock Fluent Bit integration. Real Fluent Bit, Elasticsearch, Redis Cluster and production host deployment still need separate acceptance tests.
 
