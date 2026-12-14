@@ -1,13 +1,14 @@
 {
   "name": "@nest-infra/logger",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Configurable NestJS logging, delivery, telemetry and Elasticsearch search",
   "license": "MIT",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24.21.0 <25"
@@ -70,5 +71,18 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
-  }
+  },
+  "keywords": [
+    "nestjs",
+    "logger",
+    "logging",
+    "graphql",
+    "bullmq",
+    "redis",
+    "fluent-bit",
+    "elasticsearch",
+    "opentelemetry",
+    "typescript"
+  ],
+  "author": "TejaratShayan"
 }
