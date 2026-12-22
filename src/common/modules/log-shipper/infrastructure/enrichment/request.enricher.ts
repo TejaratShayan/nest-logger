@@ -80,10 +80,11 @@ export function enrichFromRequest(
     userAgent: extractUserAgent(headers),
   };
 
+  const rawAuth = Array.isArray(headers.authorization)
+    ? headers.authorization[0]
+    : headers.authorization;
   const auth = extractAuth(
-    typeof headers.authorization === 'string'
-      ? headers.authorization
-      : undefined,
+    typeof rawAuth === 'string' ? rawAuth : undefined,
   );
 
   // Fall back to the guard-populated user when there is no parseable token.

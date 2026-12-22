@@ -54,7 +54,9 @@ function positive(value: number | undefined, name: string) {
 }
 
 function configuration(options: NestInfraLoggerOptions) {
-  if (!options.serviceName?.trim() || !options.environment?.trim()) throw new Error('Logger serviceName and environment are required');
+  const serviceName = options.serviceName?.trim() ?? '';
+  const environment = options.environment?.trim() ?? '';
+  if (!serviceName || !environment) throw new Error('Logger serviceName and environment are required');
   const modern = options.requestLogger !== undefined || options.applicationLogger !== undefined || options.telemetry !== undefined || options.transport !== undefined || options.masking !== undefined || options.fluentBit?.enabled !== undefined || options.elasticsearch?.enabled !== undefined;
   const request = options.requestLogger;
   const capture = request?.enabled ?? !modern;
@@ -66,28 +68,31 @@ function configuration(options: NestInfraLoggerOptions) {
   const shipPrefix = options.fluentBit?.prefix ?? options.indexPrefix ?? '';
   const searchPrefix = options.elasticsearch?.indexPrefix ?? options.indexPrefix ?? shipPrefix;
   const transport = options.transport?.type ?? 'bullmq';
+  if (transport !== 'bullmq' && transport !== 'direct') throw new Error('Invalid logger transport: ' + String(transport));
   const redis = options.transport?.redis ?? options.redis?.connection;
+  const fluentUrl = options.fluentBit?.url?.trim() ?? '';
+  const elasticUrl = options.elasticsearch?.url?.trim() ?? '';
   if (shipping && !buildLogIndexPattern(shipPrefix)) throw new Error('Logger indexPrefix must name a valid index');
   if (search && !buildLogIndexPattern(searchPrefix)) throw new Error('Logger indexPrefix must name a valid index');
   if (shipping && transport === 'bullmq' && !redis) throw new Error('Redis connection is required for Fluent Bit shipping');
-  if (shipping && !options.fluentBit?.url?.trim()) throw new Error('Fluent Bit URL is required');
-  if (search && !options.elasticsearch?.url?.trim()) throw new Error('Elasticsearch URL is required');
+  if (shipping && !fluentUrl) throw new Error('Fluent Bit URL is required');
+  if (search && !elasticUrl) throw new Error('Elasticsearch URL is required');
   for (const [name,value] of Object.entries({maxBodyBytes: options.masking?.maxBodyBytes ?? options.maxBodyBytes, fluentTimeout: options.fluentBit?.timeoutMs, elasticTimeout: options.elasticsearch?.timeoutMs, maxResults: options.elasticsearch?.maxResults, maxRangeDays: options.elasticsearch?.maxRangeDays, maxPending: options.transport?.maxPending})) positive(value,name);
   const config = new ConfigService({
-    NEST_INFRA_LOG_SERVICE_NAME: options.serviceName,
-    ENV: options.environment,
+    NEST_INFRA_LOG_SERVICE_NAME: serviceName,
+    ENV: environment,
     NEST_INFRA_LOG_REST: rest, NEST_INFRA_LOG_GRAPHQL: graphql, NEST_INFRA_LOG_OUTBOUND: outbound,
     NEST_INFRA_LOG_REQUEST_BODY: capture && (request?.requestBody ?? !modern),
     NEST_INFRA_LOG_RESPONSE_BODY: capture && (request?.responseBody ?? !modern),
     NEST_INFRA_LOG_INCLUDE_CONTEXT: capture && (request?.includeContext ?? !modern),
     NEST_INFRA_LOG_EXCLUDED_PREFIXES: options.excludedPrefixes ?? [],
     NEST_INFRA_LOG_SENSITIVE_KEYS: [...(options.sensitiveKeys ?? []), ...(options.masking?.sensitiveKeys ?? [])],
-    GATEWAY_FLUENT_API: shipping ? options.fluentBit?.url : '',
+    GATEWAY_FLUENT_API: shipping ? fluentUrl : '',
     GATEWAY_FLUENT_PREFIX: shipPrefix,
     NEST_INFRA_LOG_SEARCH_PREFIX: searchPrefix,
     GATEWAY_FLUENT_TIMEOUT_MS: options.fluentBit?.timeoutMs ?? 2000,
     GATEWAY_FLUENT_MAX_BODY_BYTES: options.masking?.maxBodyBytes ?? options.maxBodyBytes ?? 32768,
-    GATEWAY_ELASTICSEARCH_URL: search ? options.elasticsearch?.url : '',
+    GATEWAY_ELASTICSEARCH_URL: search ? elasticUrl : '',
     GATEWAY_ELASTICSEARCH_USERNAME: search ? options.elasticsearch?.username ?? '' : '',
     GATEWAY_ELASTICSEARCH_PASSWORD: search ? options.elasticsearch?.password ?? '' : '',
     GATEWAY_ELASTICSEARCH_TIMEOUT_MS: options.elasticsearch?.timeoutMs ?? 5000,
@@ -96,7 +101,7 @@ function configuration(options: NestInfraLoggerOptions) {
     NEST_INFRA_LOG_SEARCH_ENABLED: search,
     NEST_INFRA_LOG_SHIPPING_ENABLED: shipping,
   });
-  return {config, rest, shipping, transport, redis};
+  return {config, serviceName, environment, rest, shipping, transport, redis};
 }
 
 /** Read-only workflows must keep functioning when the application database is down. */
@@ -113,10 +118,10 @@ function readOnlyExecutor() {
 @Module({})
 export class NestInfraLoggerModule implements NestModule {
   static forRoot(options: NestInfraLoggerOptions): DynamicModule {
-    const {config, rest, shipping, transport, redis} = configuration(options);
+    const {config, serviceName, environment, rest, shipping, transport, redis} = configuration(options);
     const queue = shipping && transport === 'bullmq';
     const direct = shipping && transport === 'direct';
-    const queuePrefix = options.transport?.prefix ?? options.redis?.prefix ?? (options.transport ? '{nest-log:' + options.serviceName + ':' + options.environment + '}' : 'nest-log:' + options.serviceName + ':' + options.environment);
+    const queuePrefix = options.transport?.prefix ?? options.redis?.prefix ?? (options.transport ? '{nest-log:' + serviceName + ':' + environment + '}' : 'nest-log:' + serviceName + ':' + environment);
     return {
       module: NestInfraLoggerModule,
       global: true,
@@ -127,7 +132,7 @@ export class NestInfraLoggerModule implements NestModule {
         ...(queue ? [ApiLogConsumer] : []),
         ...(direct ? [{ provide: DirectLogDelivery, inject:[LOG_SINK], useFactory: (sink: import('./common/modules/log-shipper/application/ports/log-sink.port').ILogSink) => new DirectLogDelivery(sink, options.transport?.maxPending ?? 512) }] : []),
         { provide: NestInfraTelemetry, useFactory: () => new NestInfraTelemetry(options.telemetry) },
-        { provide: NestInfraApplicationLogger, inject:[LogShipper, NestInfraTelemetry], useFactory: (shipper: LogShipper, telemetry: NestInfraTelemetry) => new NestInfraApplicationLogger(options.serviceName, options.environment, options.applicationLogger, shipper, telemetry) },
+        { provide: NestInfraApplicationLogger, inject:[LogShipper, NestInfraTelemetry], useFactory: (shipper: LogShipper, telemetry: NestInfraTelemetry) => new NestInfraApplicationLogger(serviceName, environment, options.applicationLogger, shipper, telemetry) },
         ApiLogRecordFactory, LogShipper, RequestLogger, CoreLogger, RequestContextMiddleware,
         ...(rest ? [{ provide: APP_INTERCEPTOR, useClass: RequestLogInterceptor }] : []),
         ElasticsearchLogConnection, LogFieldResolver,

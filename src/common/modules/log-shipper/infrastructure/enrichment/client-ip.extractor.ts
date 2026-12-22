@@ -9,18 +9,27 @@ function firstHeaderValue(value: string | string[] | undefined): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
+function joinedHeaderValue(value: string | string[] | undefined): string | null {
+  if (Array.isArray(value)) {
+    const joined = value.filter((v) => typeof v === 'string' && v.trim().length > 0).join(', ');
+    return joined.length > 0 ? joined : null;
+  }
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
 function isPrivate(ip: string): boolean {
-  if (LOOPBACK.has(ip)) {
+  const lower = ip.toLowerCase();
+  if (LOOPBACK.has(lower) || lower === '0.0.0.0' || lower === '::') {
     return true;
   }
-  if (/^10\./.test(ip) || /^192\.168\./.test(ip)) {
+  if (/^127\./.test(lower) || /^10\./.test(lower) || /^192\.168\./.test(lower) || /^169\.254\./.test(lower)) {
     return true;
   }
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) {
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(lower)) {
     return true;
   }
-  // fc00::/7 unique-local IPv6
-  return /^f[cd][0-9a-f]{2}:/i.test(ip);
+  // fc00::/7 unique-local IPv6 and fe80::/10 link-local IPv6
+  return /^f[cd][0-9a-f]{2}:/.test(lower) || /^fe[89ab][0-9a-f]:/.test(lower);
 }
 
 /**
@@ -64,7 +73,7 @@ export function extractClientIp(
   reqIp?: string,
   remoteAddress?: string,
 ): string | null {
-  const forwardedFor = firstHeaderValue(headers['x-forwarded-for']);
+  const forwardedFor = joinedHeaderValue(headers['x-forwarded-for']);
   if (forwardedFor) {
     const hops = forwardedFor
       .split(',')
@@ -102,7 +111,7 @@ export function extractClientIp(
 export function extractForwardedFor(
   headers: IncomingHttpHeaders,
 ): string | null {
-  return firstHeaderValue(headers['x-forwarded-for']);
+  return joinedHeaderValue(headers['x-forwarded-for']);
 }
 
 export function extractUserAgent(headers: IncomingHttpHeaders): string | null {

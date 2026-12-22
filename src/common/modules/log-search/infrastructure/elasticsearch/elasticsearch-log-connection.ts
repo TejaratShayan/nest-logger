@@ -38,7 +38,7 @@ export class ElasticsearchLogConnection implements OnModuleDestroy {
    * @param config - Supplies the `GATEWAY_ELASTICSEARCH_*` keys and `GATEWAY_FLUENT_PREFIX`.
    */
   constructor(config: ConfigService) {
-    const url = config.get<string>('GATEWAY_ELASTICSEARCH_URL', '');
+    const url = config.get<string>('GATEWAY_ELASTICSEARCH_URL', '').trim();
     const username = config.get<string>('GATEWAY_ELASTICSEARCH_USERNAME', '');
     const password = config.get<string>('GATEWAY_ELASTICSEARCH_PASSWORD', '');
     this.timeoutMs = config.get<number>(

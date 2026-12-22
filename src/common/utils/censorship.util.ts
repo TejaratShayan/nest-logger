@@ -3,7 +3,6 @@ const CENSORED_VALUE = '*******';
 const SENSITIVE_FIELDS = new Set([
   'password',
   'authorization',
-  'authorization',
   'clientsecret',
   'client_secret',
   'access_token',

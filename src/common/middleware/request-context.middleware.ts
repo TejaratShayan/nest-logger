@@ -71,7 +71,7 @@ export class RequestContextMiddleware implements NestMiddleware {
         }
         // originalUrl first: it is never rewritten, while `url` is.
         const url: string = req.originalUrl ?? req.url ?? '';
-        if ([...EXCLUDED_PREFIXES, ...(this.config?.get<string[]>('NEST_INFRA_LOG_EXCLUDED_PREFIXES', []) ?? [])].some((prefix) => url.startsWith(prefix))) {
+        if ([...EXCLUDED_PREFIXES, ...(this.config?.get<string[]>('NEST_INFRA_LOG_EXCLUDED_PREFIXES', []) ?? [])].some((prefix) => prefix.length > 0 && url.startsWith(prefix))) {
           return;
         }
 
@@ -83,7 +83,7 @@ export class RequestContextMiddleware implements NestMiddleware {
             requestType: 'REST',
             requestBody: req.body,
             responseStatus: res.statusCode,
-            durationMs: Date.now() - store.startedAt,
+            durationMs: Math.max(0, Date.now() - store.startedAt),
             error:
               res.statusCode >= 400
                 ? 'request failed before reaching the handler'

@@ -12,11 +12,12 @@ import axios, { AxiosInstance } from 'axios';
  * slash between them. An empty prefix leaves the url unchanged.
  */
 export function joinFluentEndpoint(url: string, prefix: string): string {
+  const base = url.trim();
   const path = prefix.trim().replace(/^\/+/, '');
   if (!path) {
-    return url;
+    return base;
   }
-  return `${url.replace(/\/+$/, '')}/${path}`;
+  return `${base.replace(/\/+$/, '')}/${path}`;
 }
 
 @Injectable()

@@ -145,9 +145,11 @@ export function logFieldCapsNames(): string[] {
  */
 @Injectable()
 export class LogFieldResolver {
-  private cached: { fields: ResolvedLogFields; expiresAt: number } | null =
-    null;
-  private inFlight: Promise<ResolvedLogFields> | null = null;
+  private readonly cached = new Map<
+    string,
+    { fields: ResolvedLogFields; expiresAt: number }
+  >();
+  private readonly inFlight = new Map<string, Promise<ResolvedLogFields>>();
 
   /**
    * @param args.index - The log index pattern.
@@ -159,15 +161,18 @@ export class LogFieldResolver {
     index: string;
     readFieldCaps: FieldCapsReader;
   }): Promise<ResolvedLogFields> {
-    if (this.cached && this.cached.expiresAt > Date.now()) {
-      return this.cached.fields;
+    const entry = this.cached.get(args.index);
+    if (entry && entry.expiresAt > Date.now()) {
+      return entry.fields;
     }
-    if (!this.inFlight) {
-      this.inFlight = this.load(args).finally(() => {
-        this.inFlight = null;
+    let pending = this.inFlight.get(args.index);
+    if (!pending) {
+      pending = this.load(args).finally(() => {
+        this.inFlight.delete(args.index);
       });
+      this.inFlight.set(args.index, pending);
     }
-    return this.inFlight;
+    return pending;
   }
 
   private async load(args: {
@@ -184,10 +189,10 @@ export class LogFieldResolver {
     const resolved = resolveLogFields(fields);
 
     if (Object.keys(fields).length > 0) {
-      this.cached = {
+      this.cached.set(args.index, {
         fields: resolved,
         expiresAt: Date.now() + LOG_FIELD_CAPS_TTL_MS,
-      };
+      });
     }
     return resolved;
   }

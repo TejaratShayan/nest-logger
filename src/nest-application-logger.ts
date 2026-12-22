@@ -30,7 +30,8 @@ export class NestInfraApplicationLogger {
   }
 
   private emit(level: ApiLogLevel, message: unknown, event?: string, outcome?: string, durationMs = 0): void {
-    if (!this.options?.enabled || ranks[level] < ranks[this.options.level ?? 'info']) return;
+    const threshold = ranks[this.options?.level ?? 'info'] ?? ranks.info;
+    if (!this.options?.enabled || ranks[level] < threshold) return;
     try {
       const requestId = randomUUID();
       const correlationId = currentRequestContext()?.correlationId ?? requestId;

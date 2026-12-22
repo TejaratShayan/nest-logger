@@ -76,7 +76,7 @@ export function extractAuth(
     return null;
   }
 
-  const separator = trimmed.indexOf(' ');
+  const separator = trimmed.search(/\s/);
   const scheme = separator > 0 ? trimmed.slice(0, separator) : null;
   const token = separator > 0 ? trimmed.slice(separator + 1).trim() : trimmed;
 

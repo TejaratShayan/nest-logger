@@ -14,8 +14,26 @@ export interface StructuredGraphqlQuery {
   input: Record<string, unknown>;
 }
 
+function setSafeProperty(
+  target: Record<string, unknown>,
+  key: string,
+  value: unknown,
+): void {
+  if (key === '__proto__') {
+    Object.defineProperty(target, key, {
+      value,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+    return;
+  }
+  target[key] = value;
+}
+
 export function parseStructuredGraphqlQuery(
   query: string | undefined,
+  operationName?: string | null,
 ): StructuredGraphqlQuery | null {
   if (!query) {
     return null;
@@ -23,10 +41,14 @@ export function parseStructuredGraphqlQuery(
 
   try {
     const document = parse(query);
-    const operation = document.definitions.find(
+    const operations = document.definitions.filter(
       (def): def is OperationDefinitionNode =>
         def.kind === Kind.OPERATION_DEFINITION,
     );
+    const operation =
+      (operationName
+        ? operations.find((def) => def.name?.value === operationName)
+        : undefined) ?? operations[0];
 
     if (!operation) {
       return null;
@@ -43,7 +65,7 @@ export function parseStructuredGraphqlQuery(
             return acc;
           }
           for (const argument of selection.arguments ?? []) {
-            acc[argument.name.value] = mapValue(argument.value);
+            setSafeProperty(acc, argument.name.value, mapValue(argument.value));
           }
           return acc;
         },
@@ -87,7 +109,7 @@ function mapValue(value: ValueNode): unknown {
     case Kind.OBJECT: {
       const object: Record<string, unknown> = {};
       for (const field of value.fields) {
-        object[field.name.value] = mapValue(field.value);
+        setSafeProperty(object, field.name.value, mapValue(field.value));
       }
       return object;
     }

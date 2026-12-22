@@ -92,7 +92,7 @@ export class ApiLogRecordFactory {
     status: number | null,
     error: string | null,
   ): ApiLogLevel {
-    if (error !== null || (status !== null && status >= 500)) {
+    if ((error !== null && error.length > 0) || (status !== null && status >= 500)) {
       return 'error';
     }
     if (status !== null && status >= 400) {

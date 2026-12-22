@@ -38,7 +38,7 @@ export class RequestLogInterceptor implements NestInterceptor {
     // originalUrl first: an interceptor runs AFTER routing, where `url` has been rewritten.
     const url: string = request.originalUrl ?? request.url ?? '';
 
-    if ([...this.EXCLUDED_PREFIXES, ...(this.config?.get<string[]>('NEST_INFRA_LOG_EXCLUDED_PREFIXES', []) ?? [])].some((prefix) => url.startsWith(prefix))) {
+    if ([...this.EXCLUDED_PREFIXES, ...(this.config?.get<string[]>('NEST_INFRA_LOG_EXCLUDED_PREFIXES', []) ?? [])].some((prefix) => prefix.length > 0 && url.startsWith(prefix))) {
       return next.handle();
     }
 
@@ -65,7 +65,7 @@ export class RequestLogInterceptor implements NestInterceptor {
         requestBody: request.body,
         responseStatus: response.statusCode,
         responseBody,
-        durationMs: Date.now() - startedAt,
+        durationMs: Math.max(0, Date.now() - startedAt),
         error: errorMessage,
         timestamp: new Date().toISOString(),
         contentType: request.headers['content-type'] ?? null,

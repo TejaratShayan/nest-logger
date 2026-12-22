@@ -57,6 +57,11 @@ export class GetLogEntryUseCase extends AbstractUseCase<
       kind: entry.kind,
       stream: entry.stream,
       traceId: entry.traceId,
+      ...(entry.spanId !== undefined ? { spanId: entry.spanId } : {}),
+      ...(entry.messageFingerprint !== undefined
+        ? { messageFingerprint: entry.messageFingerprint }
+        : {}),
+      ...(entry.outcome !== undefined ? { outcome: entry.outcome } : {}),
       requestId: entry.requestId,
       correlationId: entry.correlationId,
       method: entry.method,

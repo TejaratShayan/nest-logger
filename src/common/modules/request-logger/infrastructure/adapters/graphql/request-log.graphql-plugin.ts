@@ -22,7 +22,11 @@ export function createRequestLogPlugin(
 ): ApolloServerPlugin<GatewayGraphqlContext> {
   return {
     async requestDidStart({ request }) {
-      if (!requestLogger.isEnabled('GRAPH') || request.operationName === 'IntrospectionQuery') {
+      if (request.operationName === 'IntrospectionQuery') {
+        markRequestLogged();
+        return;
+      }
+      if (!requestLogger.isEnabled('GRAPH')) {
         return;
       }
 
@@ -40,7 +44,9 @@ export function createRequestLogPlugin(
             };
           };
           const errors = body.singleResult?.errors;
-          const structured = requestLogger.capturesRequestBody ? parseStructuredGraphqlQuery(request.query) : null;
+          const structured = requestLogger.capturesRequestBody
+            ? parseStructuredGraphqlQuery(request.query, request.operationName)
+            : null;
 
           // the platform guard only resolves HTTP requests, so platform is expected
           // to be null here — enrichment still yields ip/auth.
@@ -59,8 +65,11 @@ export function createRequestLogPlugin(
             } : undefined,
             responseStatus: response.http?.status ?? 200,
             responseBody: requestLogger.capturesResponseBody ? body.singleResult : undefined,
-            durationMs: Date.now() - startedAt,
-            error: errors?.map((e) => e.message).join('; '),
+            durationMs: Math.max(0, Date.now() - startedAt),
+            error:
+              errors && errors.length > 0
+                ? errors.map((e) => e.message).join('; ')
+                : undefined,
             timestamp: new Date().toISOString(),
           };
           markRequestLogged();
